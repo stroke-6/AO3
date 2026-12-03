@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: epub-ch
@@ -25,3 +26,35 @@ jobs:
       story: "Crimson Horizons"
       file: "Crimson_Horizons"
       force: ${{ inputs.force == true }}
+
+  # kanji, title colours and coloured text per chapter, for the FFN reader script
+  chapter-map:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build json/ch-chapters.json
+        working-directory: epubs
+        run: python3 ch_chapters.py
+
+      - name: Commit if changed
+        id: commit
+        run: |
+          git add json/ch-chapters.json
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update ch-chapters.json"
+          git pull --rebase
+          git push
+          echo "pushed=1" >> "$GITHUB_OUTPUT"
+
+      # pushes from this token don't trigger other workflows
+      - name: Redeploy GitHub Pages
+        if: steps.commit.outputs.pushed == '1'
+        run: gh workflow run jekyll-gh-pages.yml --ref main

@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         stroke6's AO3 + FFN All-In-One Combined — Reader Version
 // @namespace    http://tampermonkey.net/
-// @version      1.8.4
-// @description  Combined bundle of 12 user scripts for my own use, and 9 for you: AO3 enhancements + FanFiction.net Enhanced Reader
+// @version      1.9.0
+// @description  Combined bundle of 14 user scripts for my own use, and 11 for you: AO3 enhancements + FanFiction.net Enhanced Reader
 // @author       stroke6
 // @license      MIT
 // @run-at       document-start
@@ -62,6 +62,8 @@
  *  11. FanFiction.net Illustrations (Crimson Horizons/FTRWL)
  *  12. AO3 Illustrations from GitHub (replaces lensdump images on AO3 work in case)
  *  13. FanFiction.net Profile Shelf (EPUB + MOBI downloads + "My Links" to stroke-6.github.io)
+ *  14. Crimson Horizons Kanji Animations (AO3 + FFN)
+ *  15. FanFiction.net Chapter Map (Crimson Horizons kanji images, title colours, brush strokes)
  */
 
 (function bundleRoot() {
@@ -2511,6 +2513,415 @@
 
         processTextNodes();
         window.addEventListener('load', processTextNodes, { once: true });
+    })());
+
+    // =====================================================================
+    // MODULE 14 — Crimson Horizons Kanji Animations (AO3 + FFN)
+    // =====================================================================
+    const isCHAO3 = () => onUrl(/^https:\/\/archiveofourown\.org\/works\/52616674(\/|\?|#|$)/);
+    const isCHFFN = () =>
+        onUrl(/^https?:\/\/(www\.|m\.)?fanfiction\.net\/s\/14312002\//) ||
+        onUrl(/^https?:\/\/(www\.|m\.)?fanfiction\.net\/story\/story_preview\.php\?(?:[^#]*&)?storyid=14312002(?!\d)/);
+
+    if (isCHAO3() || isCHFFN()) (function moduleCHKanjiAnimations() {
+        const DEFAULT_EFFECT = 'Chromatic Tremor';
+
+        const CHAPTER_EFFECTS = {
+            '1':  'Snowveil',
+            '2':  'Snowveil',
+            '7':  'Snowveil',
+            '24': 'Snowveil',
+            '25': 'Snowveil',
+            '65': 'Snowveil',
+        };
+
+        const INK = { on: true, scale: 60, duration: 2300, margin: 22 };
+
+        const SEL = '> img.kanji';
+        const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const EFFECTS = [
+            { id: 'none', label: 'Off', css: '' },
+
+            { id: 'tremor', label: 'Chromatic Tremor', css: `
+                .ck-tremor ${SEL}{animation:ck-tremor 5.5s steps(1,end) infinite}
+                @keyframes ck-tremor{
+                    0%,86%,100%{transform:translate(0,0);filter:none}
+                    88%{transform:translate(-1.5px,.5px);
+                        filter:drop-shadow(2px 0 0 rgba(200,20,20,.7)) drop-shadow(-2px 0 0 rgba(30,80,160,.5))}
+                    90%{transform:translate(1.5px,-.5px);
+                        filter:drop-shadow(-3px 0 0 rgba(200,20,20,.8)) drop-shadow(3px 0 0 rgba(30,80,160,.6))}
+                    92%{transform:translate(-1px,0);
+                        filter:drop-shadow(2px 0 0 rgba(200,20,20,.6)) drop-shadow(-2px 0 0 rgba(30,80,160,.4))}
+                    94%{transform:translate(0,0);filter:none}}` },
+
+            { id: 'snowveil', label: 'Snowveil', css: `
+                .ck-snowveil{position:relative}
+                .ck-snowveil canvas{position:absolute;inset:0;pointer-events:none;z-index:3}
+                .ck-snowveil ${SEL}{filter:saturate(.9) brightness(1.03)}`,
+                attach(stage, img) {
+                    const cv = document.createElement('canvas');
+                    stage.appendChild(cv);
+                    const ctx = cv.getContext('2d');
+                    let W, H, raf, parts = [];
+                    const size = () => { const r = img.getBoundingClientRect(); W = cv.width = r.width || 250; H = cv.height = r.height || 250; };
+                    const spawn = () => ({ x: Math.random() * W, y: -5, r: Math.random() * 1.8 + .5,
+                        vy: Math.random() * .5 + .25, drift: Math.random() * 2 * Math.PI,
+                        sway: Math.random() * .5 + .2, a: Math.random() * .5 + .35 });
+                    size(); addEventListener('resize', size);
+                    for (let i = 0; i < 40; i++) { const p = spawn(); p.y = Math.random() * H; parts.push(p); }
+                    const tick = () => {
+                        ctx.clearRect(0, 0, W, H);
+                        for (const p of parts) {
+                            p.drift += 0.02; p.y += p.vy; p.x += Math.sin(p.drift) * p.sway;
+                            if (p.y > H + 6) Object.assign(p, spawn());
+                            ctx.beginPath();
+                            ctx.fillStyle = `rgba(235,245,255,${p.a})`;
+                            ctx.shadowColor = 'rgba(220,238,255,.8)'; ctx.shadowBlur = 4;
+                            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+                        }
+                        raf = requestAnimationFrame(tick);
+                    };
+                    raf = requestAnimationFrame(tick);
+                    return () => { cancelAnimationFrame(raf); removeEventListener('resize', size); cv.remove(); };
+                } },
+        ];
+
+        function resolveEffect(name) {
+            if (!name) return null;
+            const n = String(name).trim().toLowerCase();
+            return EFFECTS.find(e =>
+                e.id === n ||
+                e.label.toLowerCase() === n ||
+                e.label.replace(/^\s*\d+\s*·\s*/, '').trim().toLowerCase() === n
+            ) || null;
+        }
+        const defaultEffect = () => resolveEffect(DEFAULT_EFFECT) || EFFECTS[1];
+
+        function chapterTitleFor(stage) {
+            const p = stage.closest('p') || stage.parentElement;
+            let el = p ? p.nextElementSibling : null;
+            for (let i = 0; el && i < 4; i++, el = el.nextElementSibling) {
+                const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+                if (/[—–-]/.test(txt) && txt.length <= 80) return txt;
+            }
+            return '';
+        }
+
+        function effectForChapter(rawTitle) {
+            const m = rawTitle.match(/^\s*(\S+)\s*[—–-]\s*(.+?)\s*$/);
+            const num = m ? m[1].trim() : '';
+            const title = m ? m[2].trim() : rawTitle.trim();
+            const candidates = [rawTitle.trim(), num, title].filter(Boolean).map(s => s.toLowerCase());
+            for (const key of Object.keys(CHAPTER_EFFECTS)) {
+                if (candidates.includes(key.trim().toLowerCase()))
+                    return resolveEffect(CHAPTER_EFFECTS[key]) || defaultEffect();
+            }
+            return defaultEffect();
+        }
+
+        const style = document.createElement('style');
+        style.id = 'ck-styles';
+        style.textContent = EFFECTS.map(e => e.css).join('\n');
+        (document.head || document.documentElement).appendChild(style);
+
+        const inkArmed = INK.on && !reduceMotion && ('IntersectionObserver' in window);
+        if (inkArmed) {
+            const hide = document.createElement('style');
+            hide.id = 'ck-ink-hide';
+            hide.textContent = 'img.kanji{visibility:hidden}';
+            (document.head || document.documentElement).appendChild(hide);
+        }
+
+        function stages() {
+            const out = [];
+            document.querySelectorAll('img.kanji').forEach(img => {
+                let stage = img.closest('.ck-fx-stage');
+                if (!stage) {
+                    stage = document.createElement('span');
+                    stage.className = 'ck-fx-stage';
+                    stage.style.display = 'inline-block';
+                    img.parentNode.insertBefore(stage, img);
+                    stage.appendChild(img);
+                }
+                out.push({ stage, img });
+            });
+            return out;
+        }
+
+        function applyOne(stage, img, effect) {
+            if (stage._ckCleanup) { stage._ckCleanup(); stage._ckCleanup = null; }
+            EFFECTS.forEach(e => stage.classList.remove('ck-' + e.id));
+            img.style.transform = ''; img.style.filter = '';
+            if (effect.id === 'none') return;
+            stage.classList.add('ck-' + effect.id);
+            if (!reduceMotion && effect.attach) stage._ckCleanup = effect.attach(stage, img);
+        }
+
+        function applyAll() {
+            for (const { stage, img } of stages())
+                applyOne(stage, img, effectForChapter(chapterTitleFor(stage)));
+        }
+
+        const SVGNS = 'http://www.w3.org/2000/svg';
+        let warpSeq = 0, warpDefs;
+        function makeWarpFilter(baseFrequency = 0.015, numOctaves = 3) {
+            if (!warpDefs) {
+                warpDefs = document.createElementNS(SVGNS, 'svg');
+                warpDefs.setAttribute('aria-hidden', 'true');
+                warpDefs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+                document.body.appendChild(warpDefs);
+            }
+            const id = 'ck-warp-' + (++warpSeq);
+            const filter = document.createElementNS(SVGNS, 'filter');
+            filter.setAttribute('id', id);
+            filter.setAttribute('x', '-50%'); filter.setAttribute('y', '-50%');
+            filter.setAttribute('width', '200%'); filter.setAttribute('height', '200%');
+            filter.setAttribute('color-interpolation-filters', 'sRGB');
+            const turb = document.createElementNS(SVGNS, 'feTurbulence');
+            turb.setAttribute('type', 'fractalNoise');
+            turb.setAttribute('baseFrequency', baseFrequency);
+            turb.setAttribute('numOctaves', numOctaves);
+            turb.setAttribute('seed', Math.floor(Math.random() * 100));
+            turb.setAttribute('result', 'warp');
+            const disp = document.createElementNS(SVGNS, 'feDisplacementMap');
+            disp.setAttribute('in', 'SourceGraphic'); disp.setAttribute('in2', 'warp');
+            disp.setAttribute('xChannelSelector', 'R'); disp.setAttribute('yChannelSelector', 'B');
+            filter.append(turb, disp); warpDefs.append(filter);
+            return { id, disp, filter };
+        }
+
+        const revealed = new WeakSet();
+        const easeOut = t => 1 - Math.pow(1 - t, 4);
+        function inkReveal(stage) {
+            const img = stage.querySelector('img.kanji');
+            if (img) img.style.visibility = 'visible';
+            if (reduceMotion || !INK.on) return;
+            const { id, disp, filter } = makeWarpFilter();
+            disp.setAttribute('scale', INK.scale);
+            // filter the stage, not the img, so it composes with the effect
+            stage.style.filter = `url(#${id})`;
+            stage.style.opacity = '0';
+            const t0 = performance.now();
+            (function step(now) {
+                const t = Math.min(1, (now - t0) / INK.duration);
+                disp.setAttribute('scale', (INK.scale * (1 - easeOut(t))).toFixed(2));
+                stage.style.opacity = easeOut(t).toFixed(3);
+                if (t < 1) requestAnimationFrame(step);
+                else { stage.style.filter = ''; stage.style.opacity = ''; filter.remove(); }
+            })(t0);
+        }
+
+        const inkIO = inkArmed ? new IntersectionObserver(entries => {
+            for (const e of entries) if (e.isIntersecting) {
+                inkIO.unobserve(e.target);
+                if (!revealed.has(e.target)) { revealed.add(e.target); inkReveal(e.target); }
+            }
+        }, { threshold: 0, rootMargin: `0px 0px -${INK.margin}% 0px` }) : null;
+
+        function observeInk() {
+            if (!inkIO) return;
+            for (const { stage } of stages()) if (!revealed.has(stage)) inkIO.observe(stage);
+        }
+
+        function boot() {
+            if (!document.querySelector('img.kanji')) return;
+            applyAll();
+            observeInk();
+        }
+        boot();
+        new MutationObserver(() => {
+            if ([...document.querySelectorAll('img.kanji')].some(i => !i.closest('.ck-fx-stage'))) boot();
+        }).observe(document.documentElement, { childList: true, subtree: true });
+    })();
+
+    // =====================================================================
+    // MODULE 15 — FanFiction.net Chapter Map (Crimson Horizons)
+    // Kanji images, title colours + brush strokes, and every coloured
+    // element, from json/ch-chapters.json (rebuilt daily from AO3).
+    // =====================================================================
+    if (isCHFFN()) whenReady(() => (function moduleFFNChapterMap() {
+        const MAP_URL = 'https://stroke-6.github.io/AO3/json/ch-chapters.json';
+        const IMG_BASE = 'https://stroke-6.github.io/AO3/images/CH-Illustrations/';
+        const MAP_TTL = 6 * 3600e3;
+
+        const POV = {
+            default:   '#750705',
+            shiori:    '#bd1212',
+            entropy:   '#454b51',
+            crane:     '#AD452D',
+            rope:      '#64816a',
+            persimmon: '#ab6e94',
+            wire:      '#aea580',
+        };
+
+        function loadMap() {
+            let cached = null;
+            try { cached = JSON.parse(localStorage.getItem('ck-map')); } catch (_) {}
+            if (cached && Date.now() - cached.t < MAP_TTL) return Promise.resolve(cached.d);
+            return fetch(MAP_URL, { cache: 'no-cache' })
+                .then(r => r.ok ? r.json() : Promise.reject(r.status))
+                .then(d => { localStorage.setItem('ck-map', JSON.stringify({ t: Date.now(), d })); return d; })
+                .catch(() => cached && cached.d);
+        }
+
+        function chapterNum() {
+            const m = location.href.match(/\/s\/\d+\/(\d+)/) || location.href.match(/[?&]chapter=(\d+)/);
+            return m ? m[1] : '1';
+        }
+
+        const quotes = s => s.replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
+        const norm = s => quotes(s).replace(/[—–-]/g, '-').replace(/\s+/g, ' ').trim().toUpperCase();
+        const isCentered = p => p.align === 'center' || /text-align:\s*center/i.test(p.getAttribute('style') || '') ||
+            p.classList.contains('center') || p.classList.contains('text-center');
+        const JP = /[぀-ヿ㐀-鿿]/;
+
+        function titleCSS() {
+            const set = (kind, pov, alt) => ['cap-l', 'cap-r', 'stroke']
+                .map(p => `url('${IMG_BASE}ch-rule-${kind}-${alt ? 'alt-' : ''}${p}-${pov}.png')`).join(',');
+            const T = '#storytext p strong.ck-title';
+            let css = `
+                ${T}{display:inline-block!important;position:relative!important;max-width:90%;padding:.65em 1.1em!important;
+                    font-family:'PT Serif',Georgia,serif!important;font-size:1.25em!important;font-weight:700!important;
+                    letter-spacing:.05em;line-height:1.4!important;text-transform:uppercase;font-variant-numeric:lining-nums;
+                    text-shadow:0 0 0 transparent;transition:text-shadow 1s ease-out}
+                ${T}:hover{text-shadow:0 0 6px,0 0 1px}
+                ${T}::before,${T}::after{content:'';position:absolute;left:1.4em;right:1.4em;width:auto;height:7px;
+                    background-color:transparent;border-left:23px solid transparent;border-right:23px solid transparent;
+                    background-repeat:no-repeat;background-size:25px 7px,25px 7px,100% 7px;
+                    background-position:-23px 0,right -23px top 0,0 0;transition:left 1s ease-out,right 1s ease-out}
+                ${T}::before{top:0;bottom:auto;transform:scaleY(.7)}
+                ${T}::after{bottom:0;top:auto;transform:rotate(180deg) scaleY(.7)}
+                ${T}:hover::before,${T}:hover::after{left:1em;right:1em}
+                #storytext p.ck-kanji img.kanji{width:250px;max-width:100%;height:auto}
+                #storytext .ck-c,#storytext .ck-c .ffn-dropcap,#storytext .ck-c .ffn-leadin{color:var(--ck-c)!important}`;
+            for (const [pov, color] of Object.entries(POV)) {
+                const c = pov === 'default' ? '' : '.' + pov;
+                css += `
+                ${T}${c}{color:${color}!important}
+                ${T}${c}::before{background-image:${set('nib', pov)}}
+                ${T}${c}::after{background-image:${set('nib', pov, true)}}
+                ${T}${c}.thick::before{background-image:${set('calli', pov)}}
+                ${T}${c}.thick::after{background-image:${set('calli', pov, true)}}`;
+            }
+            return css;
+        }
+
+        function placeKanji(root, srcs, firstTitle) {
+            const ps = [...root.querySelectorAll('p')].filter(p => isCentered(p) && JP.test(p.textContent) &&
+                !/[A-Za-z0-9]/.test(p.textContent) &&
+                !(firstTitle && (firstTitle.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING)));
+            if (!ps.length || !srcs.length) return;
+            const strong = document.createElement('strong');
+            for (const src of srcs) {
+                const img = document.createElement('img');
+                img.className = 'kanji';
+                img.alt = ps.map(p => p.textContent.trim()).join('');
+                img.width = img.height = 250;
+                const gh = IMG_BASE + src.split('/').pop();
+                if (gh !== src) img.onerror = () => { img.onerror = null; img.src = src; };
+                img.src = gh;
+                strong.appendChild(img);
+            }
+            ps[0].replaceChildren(strong);
+            ps[0].classList.add('ck-kanji');
+            ps.slice(1).forEach(p => p.remove());
+        }
+
+        function styleTitles(root, titles) {
+            const centered = [...root.querySelectorAll('p')].filter(isCentered);
+            let first = null;
+            for (const t of titles) {
+                const p = centered.find(p => norm(p.textContent) === norm(t.text));
+                if (!p) continue;
+                let strong = [...p.querySelectorAll('strong')].find(s => norm(s.textContent) === norm(t.text));
+                if (!strong) { strong = document.createElement('strong'); strong.append(...p.childNodes); p.appendChild(strong); }
+                strong.classList.add('ck-title', ...t.cls);
+                first = first || p;
+            }
+            return first;
+        }
+
+        function run(map) {
+            const root = document.querySelector('#storytext');
+            const ch = map && map.chapters && map.chapters[chapterNum()];
+            if (!root || !ch || root.dataset.ck) return;
+            root.dataset.ck = '1';
+
+            const css = document.createElement('style');
+            css.id = 'ck-ffn-styles';
+            css.textContent = titleCSS();
+            document.head.appendChild(css);
+            const font = document.createElement('link');
+            font.rel = 'stylesheet';
+            font.href = 'https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&display=swap';
+            document.head.appendChild(font);
+
+            const firstTitle = styleTitles(root, ch.titles || []);
+            placeKanji(root, ch.kanji || [], firstTitle);
+
+            colourMarks(root, ch.marks || []);
+        }
+
+        const INLINE = new Set(['STRONG', 'B', 'EM', 'I', 'U', 'SUP', 'SPAN']);
+
+        function colourOf(cls) {
+            return POV[cls.find(c => POV[c]) || 'default'];
+        }
+
+        // AO3 marks matched to FFN in order: an element with the same text, else the text itself wrapped
+        function colourMarks(root, marks) {
+            const nodes = [];
+            const w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+            while (w.nextNode()) nodes.push(w.currentNode);
+            const done = new Set();
+            const loose = s => norm(s).replace(/[\s:;,.]+$/, '');
+            let at = 0;
+            for (const m of marks) {
+                const want = loose(m.text);
+                const raw = quotes(m.text.trim());
+                let hit = -1, el = null;
+                for (let i = at; i < nodes.length; i++) {
+                    const n = nodes[i];
+                    if (n.nodeType === 1 && INLINE.has(n.tagName) && !n.closest('.ck-title, .ck-c') && loose(n.textContent) === want) {
+                        hit = i; el = n; break;
+                    }
+                    if (n.nodeType === 3 && !n.parentElement.closest('.ck-title, .ck-c') && quotes(n.textContent).includes(raw)) {
+                        const start = quotes(n.textContent).indexOf(raw);
+                        const mid = n.splitText(start);
+                        const rest = mid.splitText(raw.length);
+                        el = document.createElement('span');
+                        mid.replaceWith(el);
+                        el.appendChild(mid);
+                        nodes.splice(i, 1, n, el, mid, rest);
+                        hit = i + 1; break;
+                    }
+                }
+                if (hit < 0) continue;
+                at = hit + 1;
+                paint(el, colourOf(m.cls));
+                done.add(el);
+            }
+            // bold text the Combined script reddened but AO3 leaves uncoloured
+            root.querySelectorAll('.ffn-strong-animated').forEach(s => {
+                if ([...done].some(d => d === s || d.contains(s) || s.contains(d))) return;
+                s.querySelectorAll('span').forEach(l => { l.getAnimations().forEach(a => a.cancel()); l.style.color = ''; });
+            });
+        }
+
+        function paint(el, color) {
+            el.classList.add('ck-c');
+            el.style.setProperty('--ck-c', color);
+            // redo the Combined script's per-letter fade towards this colour
+            const letters = [...el.querySelectorAll('span')].filter(l => l.dataset.startColor);
+            letters.forEach((l, i) => {
+                l.getAnimations().forEach(a => a.cancel());
+                l.animate([{ color: l.dataset.startColor }, { color }],
+                    { duration: 700, delay: 40 * i, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
+            });
+        }
+
+        loadMap().then(run);
     })());
 
 })();

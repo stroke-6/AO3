@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         stroke6's AO3 + FFN All-In-One Combined — Reader Version
 // @namespace    http://tampermonkey.net/
-// @version      1.9.0
+// @version      1.9.1
 // @description  Combined bundle of 14 user scripts for my own use, and 11 for you: AO3 enhancements + FanFiction.net Enhanced Reader
 // @author       stroke6
 // @license      MIT
@@ -2629,7 +2629,22 @@
         if (inkArmed) {
             const hide = document.createElement('style');
             hide.id = 'ck-ink-hide';
-            hide.textContent = 'img.kanji{visibility:hidden}';
+            hide.textContent = `
+                img.kanji{visibility:hidden}
+                @property --ck-a{syntax:'<percentage>';inherits:false;initial-value:100%}
+                p:has(img.kanji) + p :is(strong.strongred,strong.ck-title):not(.ck-ready){opacity:0}
+                .ck-ch{display:inline-block;white-space:pre}
+                .ck-armed .ck-ch,.ck-armed::before,.ck-armed::after{opacity:0}
+                .ck-go .ck-ch{-webkit-mask:linear-gradient(90deg,#000 var(--ck-a),transparent calc(var(--ck-a) + 5px));
+                    mask:linear-gradient(90deg,#000 var(--ck-a),transparent calc(var(--ck-a) + 5px));
+                    animation:ck-lw .17s cubic-bezier(.35,0,.45,1) calc(var(--d) * 1ms) both,
+                        ck-dry .6s ease-out calc(var(--d) * 1ms) backwards}
+                .ck-done .ck-ch{-webkit-mask:none;mask:none}
+                @keyframes ck-lw{from{--ck-a:-20%}to{--ck-a:100%}}
+                @keyframes ck-dry{from{text-shadow:0 0 5px currentColor,0 0 1px currentColor;filter:blur(.5px)}to{text-shadow:0 0 0 transparent;filter:none}}
+                .ck-go::before{animation:ck-sweep .55s cubic-bezier(.5,.1,.3,1) calc(var(--ck-td) * 1ms - 150ms) both}
+                .ck-go::after{animation:ck-sweep .55s cubic-bezier(.5,.1,.3,1) calc(var(--ck-td) * 1ms + 30ms) both}
+                @keyframes ck-sweep{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}`;
             (document.head || document.documentElement).appendChild(hide);
         }
 
@@ -2719,9 +2734,87 @@
             }
         }, { threshold: 0, rootMargin: `0px 0px -${INK.margin}% 0px` }) : null;
 
+        // title written in, brush follows, then the kanji — once the whole head is on screen
+        const TITLE = { step: 30, space: 2.6, dash: 0.7, tail: 230, inkAfter: 520 };
+
+        function titleAfter(stage) {
+            const p = stage.closest('p');
+            let el = p && p.nextElementSibling;
+            for (let i = 0; el && i < 3; i++, el = el.nextElementSibling) {
+                const s = el.querySelector('strong.strongred, strong.ck-title');
+                if (s && !s.querySelector('img') && s.textContent.trim()) return s;
+            }
+            return null;
+        }
+
+        function armTitle(t) {
+            if (t.classList.contains('ck-ready')) return;
+            const texts = [];
+            const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
+            while (w.nextNode()) texts.push(w.currentNode);
+            let d = 0;
+            for (const n of texts) {
+                const frag = document.createDocumentFragment();
+                for (const c of n.textContent.replace(/\s+/g, ' ')) {
+                    if (c === ' ') { frag.append(' '); d += TITLE.step * TITLE.space; continue; }
+                    const s = document.createElement('span');
+                    s.className = 'ck-ch';
+                    s.textContent = c;
+                    s.style.setProperty('--d', Math.round(d));
+                    frag.append(s);
+                    d += TITLE.step * (c === '—' ? TITLE.dash : 1);
+                }
+                n.replaceWith(frag);
+            }
+            t._ckTd = Math.round(d + TITLE.tail);
+            t.style.setProperty('--ck-td', t._ckTd);
+            t.classList.add('ck-armed', 'ck-ready');
+        }
+
+        function fullyVisible(stage, t) {
+            const a = (stage.closest('p') || stage).getBoundingClientRect(), b = t.getBoundingClientRect();
+            const top = Math.min(a.top, b.top), bottom = Math.max(a.bottom, b.bottom), vh = innerHeight;
+            if (bottom - top <= vh) return top >= 0 && bottom <= vh;
+            return Math.min(bottom, vh) - Math.max(top, 0) >= vh * 0.9;
+        }
+
+        function playHead(stage, t) {
+            revealed.add(stage);
+            t.classList.remove('ck-armed');
+            t.classList.add('ck-go');
+            setTimeout(() => t.classList.add('ck-done'), t._ckTd + 800);
+            setTimeout(() => inkReveal(stage), t._ckTd + TITLE.inkAfter);
+        }
+
+        let pending = [], queued = false;
+        function check() {
+            queued = false;
+            const parsed = document.readyState !== 'loading';
+            pending = pending.filter(stage => {
+                if (revealed.has(stage)) return false;
+                const t = stage._ckTitle || (stage._ckTitle = titleAfter(stage));
+                if (!t) {
+                    if (parsed && inkIO) { inkIO.observe(stage); return false; }
+                    return true;
+                }
+                armTitle(t);
+                if (!fullyVisible(stage, t)) return true;
+                playHead(stage, t);
+                return false;
+            });
+        }
+        const schedule = () => { if (!queued && pending.length) { queued = true; requestAnimationFrame(check); } };
+        if (inkArmed) {
+            addEventListener('scroll', schedule, { passive: true });
+            addEventListener('resize', schedule);
+            document.addEventListener('DOMContentLoaded', schedule);
+            addEventListener('load', schedule);
+        }
+
         function observeInk() {
             if (!inkIO) return;
-            for (const { stage } of stages()) if (!revealed.has(stage)) inkIO.observe(stage);
+            for (const { stage } of stages()) if (!revealed.has(stage) && !pending.includes(stage)) pending.push(stage);
+            schedule();
         }
 
         function boot() {

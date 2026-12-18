@@ -2538,7 +2538,7 @@
         const INK = { on: true, scale: 60, duration: 2300, margin: 22 };
 
         const SEL = '> img.kanji';
-        const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const reduceMotion = false;
 
         const EFFECTS = [
             { id: 'none', label: 'Off', css: '' },

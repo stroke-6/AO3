@@ -1,29 +1,17 @@
 // ==UserScript==
 // @name         stroke6's AO3 + FFN All-In-One Combined — Reader Version
 // @namespace    http://tampermonkey.net/
-// @version      1.9.1
-// @description  Combined bundle of 14 user scripts for my own use, and 11 for you: AO3 enhancements + FanFiction.net Enhanced Reader
+// @version      1.14.1
+// @description  Combined bundle of 12 user scripts: AO3 enhancements + FanFiction.net Enhanced Reader
 // @author       stroke6
 // @license      MIT
 // @run-at       document-start
 //
 // @match        https://archiveofourown.org/*
 //
-// @match        https://www.fanfiction.net/s/14312002/*
-// @match        https://www.fanfiction.net/s/14396658/*
-// @match        https://www.fanfiction.net/s/14163903/*
-// @match        https://www.fanfiction.net/s/14095149/*
-// @match        https://www.fanfiction.net/s/14285217/*
-// @match        https://fanfiction.net/s/14312002/*
-// @match        https://fanfiction.net/s/14396658/*
-// @match        https://fanfiction.net/s/14163903/*
-// @match        https://fanfiction.net/s/14095149/*
-// @match        https://fanfiction.net/s/14285217/*
-// @match        https://m.fanfiction.net/s/14312002/*
-// @match        https://m.fanfiction.net/s/14396658/*
-// @match        https://m.fanfiction.net/s/14163903/*
-// @match        https://m.fanfiction.net/s/14095149/*
-// @match        https://m.fanfiction.net/s/14285217/*
+// @match        https://www.fanfiction.net/s/*
+// @match        https://fanfiction.net/s/*
+// @match        https://m.fanfiction.net/s/*
 // @match        https://www.fanfiction.net/story/story_preview.php*
 // @match        https://fanfiction.net/story/story_preview.php*
 // @match        https://m.fanfiction.net/story/story_preview.php*
@@ -50,20 +38,17 @@
  *
  * Bundled modules:
  *   1. AO3 Indra and Extra Kanji & Title Font Picker 
- *   2. [REMOVED]
- *   3. AO3 Story Image Display
- *   4. AO3 Add Updated Bookmarks Link
- *   5. AO3 Direct Chapter Index and List Button (Entire Website)
- *   6. AO3 Indent Paragraphs Button
- *   7. [REMOVED]
- *   8. [REMOVED]
- *   9. FanFiction.net Enhanced Reader
- *  10. FanFiction.net Kanji Title (Indra + Indra: Extra)
- *  11. FanFiction.net Illustrations (Crimson Horizons/FTRWL)
- *  12. AO3 Illustrations from GitHub (replaces lensdump images on AO3 work in case)
- *  13. FanFiction.net Profile Shelf (EPUB + MOBI downloads + "My Links" to stroke-6.github.io)
- *  14. Crimson Horizons Kanji Animations (AO3 + FFN)
- *  15. FanFiction.net Chapter Map (Crimson Horizons kanji images, title colours, brush strokes)
+ *   2. AO3 Story Image Display
+ *   3. AO3 Add Updated Bookmarks Link
+ *   4. AO3 Direct Chapter Index and List Button (Entire Website)
+ *   5. Page Style (AO3 + FFN): fonts, size, indent, spacing, single/double page, background
+ *   6. FanFiction.net Enhanced Reader
+ *   7. FanFiction.net Kanji Title (Indra + Indra: Extra)
+ *   8. FanFiction.net Illustrations (Crimson Horizons/FTRWL)
+ *   9. AO3 Illustrations from GitHub (replaces lensdump images on AO3 work in case)
+ *  10. FanFiction.net Profile Shelf (EPUB + MOBI downloads + "My Links" to stroke-6.github.io)
+ *  11. Crimson Horizons Kanji Animations (AO3 + FFN)
+ *  12. FanFiction.net Chapter Map (Crimson Horizons kanji images, title colours, brush strokes)
  */
 
 (function bundleRoot() {
@@ -100,7 +85,7 @@
         onUrl(/^https?:\/\/(www\.|m\.)?fanfiction\.net\/story\/story_preview\.php\?(?:[^#]*&)?storyid=(14312002|14396658)(?!\d)/);
 
     // Illustration hosting (GitHub Pages) — one folder per story. Used by the
-    // i/ buttons (module 9) and the inline illustrations (module 11).
+    // i/ buttons (module 6) and the inline illustrations (module 8).
     // Named s/ e/ h/ eh/ images always come from CH-Illustrations.
     const ILLUS_ROOT = 'https://stroke-6.github.io/AO3/images/';
     const ILLUS_FOLDERS = {
@@ -559,7 +544,7 @@
 
 
     // =====================================================================
-    // MODULE 3 — AO3 Story Image Display
+    // MODULE 2 — AO3 Story Image Display
     // Original @match: /users/stroke6/*, /users/stroke6
     // =====================================================================
     if (isStroke6User()) whenReady(() => (function moduleStoryImageDisplay() {
@@ -683,7 +668,7 @@
 
 
     // =====================================================================
-    // MODULE 4 — AO3 Add Updated Bookmarks Link
+    // MODULE 3 — AO3 Add Updated Bookmarks Link
     // Original @match: /users/stroke6*, /users/stroke6
     // =====================================================================
     if (isStroke6User()) whenReady(() => (function moduleAddUpdatedBookmarks() {
@@ -714,7 +699,7 @@
 
 
     // =====================================================================
-    // MODULE 5 — AO3 Direct Chapter Index and List Button (Entire Website)
+    // MODULE 4 — AO3 Direct Chapter Index and List Button (Entire Website)
     // Original @match: /*
     // =====================================================================
     if (isAnyAO3Page()) (function moduleChapterIndexButton() {
@@ -808,65 +793,492 @@
 
 
     // =====================================================================
-    // MODULE 6 — AO3 Indent Paragraphs Button
-    // Original @match: /works/*
+    // MODULE 5 — Page Style (AO3 + all FFN stories)
     // =====================================================================
-    if (isAO3WorkPage()) whenReady(() => (function moduleIndentParagraphs() {
-        const navBar = document.querySelector('ul.work.navigation.actions');
-        if (!navBar) return;
+    const isFFNPageStylePage = () => onUrl(/^https?:\/\/(www\.|m\.)?fanfiction\.net\/s\/\d+/) ||
+        onUrl(/^https?:\/\/(www\.|m\.)?fanfiction\.net\/story\/story_preview\.php/);
 
-        const buttonLi = document.createElement('li');
-        buttonLi.className = 'share';
+    if (isAnyAO3Page() || isFFNPageStylePage()) whenReady(() => (function modulePageStyle() {
+        const FFN = !isAnyAO3Page();
 
-        const indentButton = document.createElement('a');
-        indentButton.href = '#';
-        indentButton.textContent = 'Indent Paragraphs';
-        indentButton.style.cursor = 'pointer';
-        buttonLi.appendChild(indentButton);
+        const KEY = 'ao3ReaderStyle';
+        const defaults = { on: false, font: 'garamond', size: 100, indent: 2, spacing: 0.6, margin: 0, layout: 'off', bg: '#ffffff', shadow: true };
+        let stored = {};
+        try { stored = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) {}
+        const s = Object.assign({}, defaults, stored);
+        if (FFN) s.layout = 'off';
+        const save = () => localStorage.setItem(KEY, JSON.stringify(s));
 
-        const shareButton = navBar.querySelector('li.share');
-        if (shareButton) navBar.insertBefore(buttonLi, shareButton);
-        else navBar.appendChild(buttonLi);
+        const ACCENT = FFN ? '#333399' : '#750705';
+        const GAP = 64;
 
-        let indented = false;
-        const INDENT = '1.5em';
+        let ROOT, BOX_SEL, PAGE_SEL, KEEP;
+        if (FFN) {
+            const root = document.querySelector('#storytext') || document.querySelector('#storycontent') || (() => {
+                // Fallback: the element with the most <p> children.
+                let best = null, bestCount = 2;
+                document.querySelectorAll('p').forEach((p) => {
+                    const parent = p.parentElement;
+                    if (!parent || parent === best) return;
+                    const count = Array.from(parent.children).filter((c) => c.tagName === 'P').length;
+                    if (count > bestCount) { best = parent; bestCount = count; }
+                });
+                return best;
+            })();
+            if (!root) return;
+            root.classList.add('ps-root');
+            ROOT = '.ps-root';
+            BOX_SEL = '.ps-root';
+            PAGE_SEL = '#content_wrapper_inner, .ps-root';
+            KEEP = ['.strongred', '.ck-title', '.ffn-kanji-styled'];
+        } else {
+            ROOT = '#workskin .userstuff';
+            BOX_SEL = '#chapters > .userstuff, #chapters .chapter > .userstuff';
+            PAGE_SEL = '#main';
+            KEEP = ['.strongred'];
+        }
+        const NOT_KEPT = KEEP.map(k => `:not(${k}):not(${k} *)`).join('');
 
-        indentButton.addEventListener('click', function(e) {
+        // Installed font first, Google Fonts look-alike as fallback.
+        const W = ':ital,wght@0,400;0,700;1,400;1,700';
+        const FONTS = {
+            garamond: { name: 'Adobe Garamond', web: 'EB+Garamond' + W,
+                stack: '"Adobe Garamond Pro", "Adobe Garamond", "AGaramondPro-Regular", "EB Garamond", Garamond, serif' },
+            original: { name: 'Original', stack: null },
+            athelas:  { name: 'Athelas', web: 'Spectral' + W, stack: 'Athelas, Spectral, serif' },
+            charter:  { name: 'Charter', web: 'Literata' + W, stack: 'Charter, "Bitstream Charter", "XCharter", Literata, serif' },
+            georgia:  { name: 'Georgia', web: 'Gelasio' + W, stack: 'Georgia, Gelasio, serif' },
+            iowan:    { name: 'Iowan Old Style', web: 'Sorts+Mill+Goudy:ital@0;1', stack: '"Iowan Old Style", "Iowan Old Style BT", "Sorts Mill Goudy", serif' },
+            newyork:  { name: 'New York', web: 'Source+Serif+4' + W, stack: '"New York", ui-serif, "Source Serif 4", serif' },
+            palatino: { name: 'Palatino', web: 'Crimson+Pro' + W, stack: 'Palatino, "Palatino Linotype", "Book Antiqua", "URW Palladio L", "Crimson Pro", serif' },
+            sf:       { name: 'San Francisco', web: 'Inter' + W, stack: '-apple-system, "SF Pro Text", system-ui, Inter, sans-serif' },
+            seravek:  { name: 'Seravek', web: 'Nunito+Sans' + W, stack: 'Seravek, "Gill Sans Nova", "Nunito Sans", sans-serif' },
+            times:    { name: 'Times New Roman', web: 'Tinos' + W, stack: '"Times New Roman", Times, Tinos, serif' },
+        };
+        const curFont = () => FONTS[s.font] || FONTS.garamond;
+
+        const fontLink = document.createElement('link');
+        fontLink.rel = 'stylesheet';
+        const style = document.createElement('style');
+        style.id = 'page-style-css';
+        document.head.appendChild(style);
+
+        function inkFor(hex) {
+            const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+            return (0.299 * r + 0.587 * g + 0.114 * b) > 140 ? '#222' : '#e8e6e1';
+        }
+        const paper = () => `
+            background: ${s.bg} !important;
+            color: ${inkFor(s.bg)} !important;
+            text-align: justify;
+            hyphens: auto;
+            -webkit-hyphens: auto;
+        `;
+
+        // Margins (em per side); in page layouts the text narrows, not the page.
+        const M = () => s.margin || 0;
+        const narrow = (full) => M() ? `max(12em, calc(${full} - ${2 * M()}em))` : full;
+        const grow = (px) => M() ? `calc(${px} + ${M()}em)` : px;
+
+        function layoutCSS() {
+            if (s.layout === 'single') return `
+                ${BOX_SEL} {
+                    ${paper()}
+                    box-shadow: ${s.shadow ? '0 2px 14px rgba(0,0,0,.25)' : 'none'};
+                    position: relative;
+                    z-index: 1;
+                    width: ${narrow('min(calc(100vw - 160px), 34em)')};
+                    transform: translateX(var(--ao3rs-shift, 0px));
+                    margin: 2em 0 !important;
+                    padding: 3em ${grow('3.5em')} !important;
+                    box-sizing: content-box;
+                }
+            `;
+            if (s.layout === 'double') return `
+                ${BOX_SEL} {
+                    ${paper()}
+                    position: relative;
+                    z-index: 1;
+                    transform: translateX(var(--ao3rs-shift, 0px));
+                    width: ${narrow('min(calc(100vw - 140px), 66em)')};
+                    height: 78vh;
+                    margin: 60px 0 0 !important;
+                    padding: 0 !important;
+                    box-sizing: content-box;
+                    column-count: 2;
+                    column-gap: ${GAP}px;
+                    column-fill: auto;
+                    column-rule: 1px solid rgba(128,128,128,.3);
+                    overflow: hidden !important;
+                    box-shadow: 0 0 0 ${grow('40px')} ${s.bg}${s.shadow ? `, 0 0 0 ${grow('41px')} rgba(128,128,128,.35), 0 4px 24px ${grow('40px')} rgba(0,0,0,.25)` : ''};
+                }
+                ${BOX_SEL.split(',').map(x => x + ' img').join(',')} { max-width: 100%; max-height: 70vh; }
+                .ao3rs-nav { text-align: center; margin: 56px 0 2em; font: 14px Georgia, serif; color: #555; }
+                .ao3rs-nav button { margin: 0 .8em; padding: 2px 12px; cursor: pointer; font-size: 16px; }
+            `;
+            return (M() ? `
+                ${BOX_SEL} { padding-left: ${M()}em !important; padding-right: ${M()}em !important; box-sizing: border-box !important; }
+            ` : '') + (s.bg.toLowerCase() === '#ffffff' ? '' : `
+                ${PAGE_SEL} { background: ${s.bg} !important; color: ${inkFor(s.bg)} !important; }
+            `);
+        }
+
+        // Read text size and title look with our CSS off, then pin titles.
+        const KEEP_BLOCK = ['text-indent', 'text-align', 'margin-top', 'margin-bottom', 'hyphens', 'line-height'];
+        let pinned = [];
+
+        function unpin() {
+            pinned.reverse().forEach(([el, saved]) => Object.entries(saved).forEach(([p, [v, pr]]) =>
+                v ? el.style.setProperty(p, v, pr) : el.style.removeProperty(p)));
+            pinned = [];
+        }
+
+        function measure() {
+            unpin();
+            style.textContent = '';
+            document.querySelectorAll(ROOT).forEach(el => {
+                el.style.setProperty('--ao3rs-base', getComputedStyle(el).fontSize);
+            });
+            const keep = [];
+            const keepSel = KEEP.map(k => `${ROOT} ${k}, ${ROOT} ${k} *`).join(', ');
+            document.querySelectorAll(keepSel).forEach(el => {
+                keep.push([el, { 'font-family': getComputedStyle(el).fontFamily }]);
+            });
+            const KEEPS = KEEP.join(', ');
+            const blocks = new Set();
+            document.querySelectorAll(KEEP.map(k => `${ROOT} ${k}`).join(', ')).forEach(sr => {
+                const block = sr.closest('p, h1, h2, h3, h4, h5, h6, div, center, blockquote');
+                if (!block || blocks.has(block) || block.matches(ROOT)) return;
+                if (!block.matches(KEEPS)) {
+                    const only = [...block.querySelectorAll(KEEPS)]
+                        .filter(x => !block.contains(x.parentElement.closest(KEEPS)))
+                        .map(x => x.textContent).join('').trim();
+                    if (block.textContent.trim() !== only) return;
+                }
+                blocks.add(block);
+                const cs = getComputedStyle(block), props = {};
+                KEEP_BLOCK.forEach(p => { props[p] = cs.getPropertyValue(p); });
+                props['break-inside'] = 'avoid';
+                props['break-after'] = 'avoid';
+                keep.push([block, props]);
+            });
+            return keep;
+        }
+
+        function pin(keep) {
+            keep.forEach(([el, props]) => {
+                const saved = {};
+                Object.entries(props).forEach(([p, v]) => {
+                    saved[p] = [el.style.getPropertyValue(p), el.style.getPropertyPriority(p)];
+                    el.style.setProperty(p, v, 'important');
+                });
+                pinned.push([el, saved]);
+            });
+        }
+
+        function apply() {
+            const keep = measure();
+            if (!s.on) {
+                fontLink.remove();
+            } else {
+                const f = curFont();
+                if (f.web) {
+                    fontLink.href = `https://fonts.googleapis.com/css2?family=${f.web}&display=swap`;
+                    if (!fontLink.isConnected) document.head.appendChild(fontLink);
+                } else fontLink.remove();
+                style.textContent = `
+                    ${f.stack ? `${ROOT}, ${ROOT} ${NOT_KEPT} {
+                        font-family: ${f.stack} !important;
+                    }` : ''}
+                    ${ROOT} {
+                        font-size: calc(var(--ao3rs-base, 1em) * ${s.size / 100}) !important;
+                    }
+                    ${ROOT} p {
+                        text-indent: ${s.indent}em !important;
+                        margin-top: 0 !important;
+                        margin-bottom: ${s.spacing}em !important;
+                    }
+                    ${ROOT} p:has(img), ${ROOT} img,
+                    ${ROOT} p[align="center"], ${ROOT} p[align="right"],
+                    ${ROOT} p.center, ${ROOT} p.text-center,
+                    ${ROOT} p[style*="text-align:center"], ${ROOT} p[style*="text-align: center"],
+                    ${ROOT} p[style*="text-align:right"], ${ROOT} p[style*="text-align: right"] {
+                        text-indent: 0 !important;
+                    }
+                    ${layoutCSS()}
+                `;
+                pin(keep);
+            }
+            updateLabel();
+            setupPaging();
+            centerBooks();
+        }
+
+        // Double-page paging
+        const isDouble = () => s.on && s.layout === 'double';
+        const boxes = () => [...document.querySelectorAll(BOX_SEL)];
+        const step = (box) => box.clientWidth + GAP;
+        const pageCount = (box) => Math.max(1, Math.round((box.scrollWidth + GAP) / step(box)));
+
+        function goTo(box, page) {
+            const n = pageCount(box);
+            page = Math.min(n - 1, Math.max(0, page));
+            box.dataset.page = page;
+            box.scrollLeft = page * step(box);
+            const nav = box.nextElementSibling;
+            if (nav && nav.classList.contains('ao3rs-nav')) {
+                nav.querySelector('span').textContent = `${page * 2 + 1}–${Math.min(page * 2 + 2, n * 2)} of ${n * 2}`;
+            }
+        }
+
+        function setupPaging() {
+            document.querySelectorAll('.ao3rs-nav').forEach(n => n.remove());
+            boxes().forEach(b => { b.scrollLeft = 0; });
+            if (!isDouble()) return;
+            boxes().forEach(box => {
+                const nav = document.createElement('div');
+                nav.className = 'ao3rs-nav';
+                const prev = document.createElement('button');
+                const next = document.createElement('button');
+                prev.type = next.type = 'button';
+                prev.textContent = '‹'; next.textContent = '›';
+                prev.onclick = () => goTo(box, +box.dataset.page - 1);
+                next.onclick = () => goTo(box, +box.dataset.page + 1);
+                nav.append(prev, document.createElement('span'), next);
+                box.after(nav);
+                requestAnimationFrame(() => goTo(box, +box.dataset.page || 0));
+            });
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!isDouble() || e.altKey || e.ctrlKey || e.metaKey) return;
+            if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+            const dir = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key];
+            if (!dir) return;
+            const box = boxes().find(b => { const r = b.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
+            if (!box) return;
             e.preventDefault();
-            const chapterContent = document.querySelector('div#chapters');
-            if (!chapterContent) return;
-            const paragraphs = chapterContent.querySelectorAll('p');
+            goTo(box, (+box.dataset.page || 0) + dir);
+        });
 
-            paragraphs.forEach(p => {
-                if (p.querySelector('.red, .strongred')) return;
-                const computed = window.getComputedStyle(p);
-                const align = computed.textAlign;
-                const inlineAlign = p.style.textAlign;
-                const isNeutralOrLeft =
-                    align === 'left' ||
-                    align === 'start' ||
-                    (align === '' && inlineAlign === '') ||
-                    (!inlineAlign && align !== 'center' && align !== 'right' && align !== 'justify');
-                if (!isNeutralOrLeft) return;
-
-                if (!indented) {
-                    p.dataset.originalIndent = p.style.textIndent || '';
-                    p.style.textIndent = INDENT;
-                } else {
-                    p.style.textIndent = p.dataset.originalIndent || '';
-                    delete p.dataset.originalIndent;
+        // Unclip from narrow wrappers and centre on the window.
+        let lifted = [];
+        function centerBooks() {
+            lifted.forEach(el => { el.style.removeProperty('overflow'); el.style.removeProperty('overflow-x'); });
+            lifted = [];
+            const on = s.on && s.layout !== 'off';
+            boxes().forEach(box => {
+                box.style.setProperty('--ao3rs-shift', '0px');
+                const nav = box.nextElementSibling;
+                const hasNav = nav && nav.classList.contains('ao3rs-nav');
+                if (!on) { box.style.removeProperty('--ao3rs-shift'); return; }
+                for (let el = box.parentElement; el && el !== document.documentElement; el = el.parentElement) {
+                    const cs = getComputedStyle(el);
+                    if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') {
+                        el.style.setProperty('overflow', 'visible', 'important');
+                        el.style.setProperty('overflow-x', 'visible', 'important');
+                        lifted.push(el);
+                    }
+                }
+                const r = box.getBoundingClientRect();
+                const shift = (document.documentElement.clientWidth - r.width) / 2 - r.left;
+                box.style.setProperty('--ao3rs-shift', shift + 'px');
+                if (hasNav) {
+                    nav.style.width = r.width + 'px';
+                    nav.style.transform = `translateX(${shift}px)`;
                 }
             });
+        }
 
-            indented = !indented;
-            indentButton.textContent = indented ? 'Remove Indent' : 'Indent Paragraphs';
+        window.addEventListener('resize', centerBooks);
+        window.addEventListener('resize', () => { if (isDouble()) boxes().forEach(b => goTo(b, +b.dataset.page || 0)); });
+        if (document.fonts) document.fonts.ready.then(() => { if (isDouble()) boxes().forEach(b => goTo(b, +b.dataset.page || 0)); });
+
+        // UI
+        let holder, btn;
+        if (FFN) {
+            btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn pull-right';
+            btn.textContent = 'Page Style';
+            const follow = document.querySelector('button.icon-heart')
+                || Array.from(document.querySelectorAll('button')).find((b) => /follow\s*\/\s*fav/i.test(b.textContent || ''));
+            if (follow) {
+                follow.insertAdjacentElement('afterend', btn);
+                holder = btn;
+            } else {
+                holder = document.createElement('div');
+                holder.style.cssText = 'text-align:right;margin:6px 0;';
+                btn.className = 'btn';
+                holder.append(btn);
+                document.querySelector(ROOT).before(holder);
+            }
+        } else {
+            const bar = document.querySelector('ul.work.navigation.actions');
+            if (!bar) return;
+            holder = document.createElement('li');
+            holder.style.cssText = 'display:inline-block;';
+            btn = document.createElement('a');
+            btn.href = '#';
+            btn.textContent = 'Page Style';
+            holder.append(btn);
+            const share = bar.querySelector('li.share');
+            if (share) bar.insertBefore(holder, share);
+            else bar.appendChild(holder);
+        }
+
+        const panel = document.createElement('div');
+        panel.style.cssText = 'display:none;position:fixed;z-index:9999;width:250px;max-width:calc(100vw - 16px);box-sizing:border-box;text-align:left;font:13px sans-serif;line-height:normal;background:#fff;color:#222;border:1px solid #999;border-radius:4px;padding:0 10px 8px;box-shadow:0 2px 10px rgba(0,0,0,.3);';
+
+        const handle = document.createElement('div');
+        handle.style.cssText = `display:flex;justify-content:space-between;align-items:center;margin:0 -10px 6px;padding:5px 10px;background:${ACCENT};color:#fff;font-weight:bold;cursor:move;user-select:none;border-radius:3px 3px 0 0;touch-action:none;`;
+        const close = document.createElement('span');
+        close.textContent = '×';
+        close.style.cssText = 'cursor:pointer;font-size:16px;padding-left:12px;';
+        close.onclick = () => { panel.style.display = 'none'; };
+        handle.append('⠿ Page Style', close);
+        panel.appendChild(handle);
+
+        function place(x, y) {
+            const maxX = innerWidth - panel.offsetWidth - 8, maxY = innerHeight - panel.offsetHeight - 8;
+            panel.style.left = Math.max(8, Math.min(maxX, x)) + 'px';
+            panel.style.top = Math.max(8, Math.min(maxY, y)) + 'px';
+        }
+        function openPanel() {
+            panel.style.display = 'block';
+            if (s.pos) place(s.pos.x, s.pos.y);
+            else { const r = btn.getBoundingClientRect(); place(r.left, r.bottom + 4); }
+        }
+
+        handle.addEventListener('pointerdown', (e) => {
+            if (e.target === close) return;
+            e.preventDefault();
+            const r = panel.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+            handle.setPointerCapture(e.pointerId);
+            const move = (ev) => place(ev.clientX - dx, ev.clientY - dy);
+            const up = () => {
+                handle.removeEventListener('pointermove', move);
+                handle.removeEventListener('pointerup', up);
+                s.pos = { x: parseFloat(panel.style.left), y: parseFloat(panel.style.top) };
+                save();
+            };
+            handle.addEventListener('pointermove', move);
+            handle.addEventListener('pointerup', up);
         });
+        window.addEventListener('resize', () => { if (panel.style.display !== 'none') place(parseFloat(panel.style.left), parseFloat(panel.style.top)); });
+
+        const force = (el, decls) => decls.forEach(d => {
+            const i = d.indexOf(':');
+            el.style.setProperty(d.slice(0, i), d.slice(i + 1), 'important');
+        });
+
+        const mk = (text, fn) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = text;
+            force(b, ['margin:0', 'padding:3px 8px', 'cursor:pointer', 'font:13px sans-serif', 'line-height:normal', 'height:auto', 'width:auto']);
+            b.onclick = (e) => { e.preventDefault(); fn(); save(); apply(); };
+            return b;
+        };
+        const row = (name, ...els) => {
+            const d = document.createElement('div');
+            d.style.cssText = 'display:flex;align-items:center;gap:4px;margin:4px 0;min-width:0;';
+            if (name) {
+                const l = document.createElement('span');
+                l.textContent = name;
+                l.style.cssText = 'flex:0 0 76px;';
+                d.append(l);
+            }
+            els.forEach(e => d.append(e));
+            return d;
+        };
+        const clamp = (v, lo, hi) => Math.round(Math.min(hi, Math.max(lo, v)) * 10) / 10;
+
+        const toggle = mk('', () => { s.on = !s.on; });
+        const LAYOUTS = { off: 'Normal', single: 'Single page', double: 'Double page' };
+        const layoutBtn = mk('', () => {
+            const order = Object.keys(LAYOUTS);
+            s.layout = order[(order.indexOf(s.layout) + 1) % order.length];
+        });
+        const shadowBtn = mk('', () => { s.shadow = !s.shadow; });
+
+        const fontPick = document.createElement('select');
+        force(fontPick, ['flex:1 1 auto', 'min-width:0', 'width:auto', 'max-width:100%', 'margin:0', 'padding:2px', 'font-size:13px', 'height:auto', 'line-height:normal']);
+        Object.entries(FONTS).forEach(([key, f]) => {
+            const o = document.createElement('option');
+            o.value = key; o.textContent = f.name;
+            if (f.stack) o.style.fontFamily = f.stack;
+            fontPick.append(o);
+        });
+        fontPick.addEventListener('change', () => { s.font = fontPick.value; save(); apply(); });
+
+        const bgPick = document.createElement('input');
+        bgPick.type = 'color';
+        force(bgPick, ['width:36px', 'height:24px', 'padding:0', 'margin:0', 'border:1px solid #999', 'cursor:pointer', 'box-sizing:border-box']);
+        bgPick.addEventListener('input', () => { s.bg = bgPick.value; save(); apply(); });
+
+        const label = document.createElement('div');
+        label.style.cssText = 'margin:6px 0 2px;color:#555;font-size:12px;';
+
+        function updateLabel() {
+            toggle.textContent = s.on ? 'Style: ON' : 'Style: OFF';
+            layoutBtn.textContent = LAYOUTS[s.layout] || LAYOUTS.off;
+            shadowBtn.textContent = s.shadow ? 'On' : 'Off';
+            bgPick.value = s.bg;
+            fontPick.value = FONTS[s.font] ? s.font : 'garamond';
+            label.textContent = `Size ${s.size}% · Indent ${s.indent.toFixed(1)}em · Space ${s.spacing.toFixed(1)}em · Margin ${M()}em`;
+        }
+
+        panel.append(
+            row(null, toggle, mk('Reset', () => { Object.assign(s, defaults, { on: s.on, pos: s.pos }); })),
+            row('Font', fontPick),
+            row('Size', mk('−', () => { s.size = Math.max(70, s.size - 5); }), mk('+', () => { s.size = Math.min(200, s.size + 5); })),
+            row('Indent', mk('−', () => { s.indent = clamp(s.indent - 0.5, 0, 8); }), mk('+', () => { s.indent = clamp(s.indent + 0.5, 0, 8); })),
+            row('Spacing', mk('−', () => { s.spacing = clamp(s.spacing - 0.2, 0, 4); }), mk('+', () => { s.spacing = clamp(s.spacing + 0.2, 0, 4); })),
+            row('Margins', mk('−', () => { s.margin = clamp(M() - 1, 0, 20); }), mk('+', () => { s.margin = clamp(M() + 1, 0, 20); })),
+            ...(FFN ? [] : [row('Layout', layoutBtn), row('Shadow', shadowBtn)]),
+            row('Background', bgPick, mk('White', () => { s.bg = '#ffffff'; })),
+            label
+        );
+
+        btn.addEventListener('click', (e) => { e.preventDefault(); panel.style.display === 'none' ? openPanel() : (panel.style.display = 'none'); });
+        document.addEventListener('click', (e) => { if (!holder.contains(e.target) && !panel.contains(e.target)) panel.style.display = 'none'; });
+
+        const tint = (a) => `rgba(${parseInt(ACCENT.slice(1, 3), 16)}, ${parseInt(ACCENT.slice(3, 5), 16)}, ${parseInt(ACCENT.slice(5, 7), 16)}, ${a})`;
+        const tintCSS = document.createElement('style');
+        tintCSS.textContent = `
+            .ps-tinted, .ps-tinted:link, .ps-tinted:visited {
+                background: ${tint(0.12)} !important;
+                border-color: ${tint(0.5)} !important;
+                color: ${ACCENT} !important;
+                text-shadow: none !important;
+            }
+            .ps-tinted:hover, .ps-tinted:focus {
+                background: ${tint(0.22)} !important;
+                border-color: ${ACCENT} !important;
+            }
+        `;
+        document.head.appendChild(tintCSS);
+        btn.classList.add('ps-tinted');
+
+        document.body.appendChild(panel);
+        apply();
+
+        // FFN: later modules restyle titles, so re-apply when the text changes.
+        if (FFN) {
+            let timer = 0;
+            new MutationObserver(() => {
+                if (!s.on) return;
+                clearTimeout(timer);
+                timer = setTimeout(apply, 300);
+            }).observe(document.querySelector(ROOT), { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+        }
     })());
 
 
 
     // =====================================================================
-    // MODULE 9 — FanFiction.net Enhanced Reader
+    // MODULE 6 — FanFiction.net Enhanced Reader
     // Original @match: specific FFN story IDs (see header)
     // =====================================================================
     if (isTargetedFFNStory()) whenReady(() => (function moduleFFNEnhancedReader() {
@@ -1377,7 +1789,7 @@
 
 
     // =====================================================================
-    // MODULE 10 — FanFiction.net Kanji Title
+    // MODULE 7 — FanFiction.net Kanji Title
     // Original @match: FFN stories 14095149 (Indra), 14163903 (Indra: Extra)
     // =====================================================================
     if (isFFNKanjiTitleStory()) whenReady(() => (function moduleFFNKanjiTitle() {
@@ -1854,7 +2266,7 @@
 
 
     // =====================================================================
-    // MODULE 11 — FanFiction.net Illustrations
+    // MODULE 8 — FanFiction.net Illustrations
     // Original @match: FFN stories 14312002 (Crimson Horizons), 14396658 (From the Ring, With Love)
     // + their story_preview.php pages
     // =====================================================================
@@ -2232,7 +2644,7 @@
 
 
     // =====================================================================
-    // MODULE 12 — AO3 Illustrations from GitHub
+    // MODULE 9 — AO3 Illustrations from GitHub
     // On previous AO3 works, images (and links to images) hosted on
     // lensdump / l3n.co are switched to the same file in that story's
     // GitHub folder. A file that isn't on GitHub yet keeps its original
@@ -2289,7 +2701,7 @@
 
 
     // =====================================================================
-    // MODULE 13 — FanFiction.net Profile Shelf
+    // MODULE 10 — FanFiction.net Profile Shelf
     // Original @match: FFN profile ~stroke6 / u/15463812 (desktop + mobile)
     // Replaces "stroke-6 (dot) github (dot) io" with the EPUB/MOBI download cards
     // from stroke-6.github.io, plus a matching "My Links" card to the site.
@@ -2516,7 +2928,7 @@
     })());
 
     // =====================================================================
-    // MODULE 14 — Crimson Horizons Kanji Animations (AO3 + FFN)
+    // MODULE 11 — Crimson Horizons Kanji Animations (AO3 + FFN)
     // =====================================================================
     const isCHAO3 = () => onUrl(/^https:\/\/archiveofourown\.org\/works\/52616674(\/|\?|#|$)/);
     const isCHFFN = () =>
@@ -2829,7 +3241,7 @@
     })();
 
     // =====================================================================
-    // MODULE 15 — FanFiction.net Chapter Map (Crimson Horizons)
+    // MODULE 12 — FanFiction.net Chapter Map (Crimson Horizons)
     // Kanji images, title colours + brush strokes, and every coloured
     // element, from json/ch-chapters.json (rebuilt daily from AO3).
     // =====================================================================

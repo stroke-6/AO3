@@ -77,39 +77,279 @@
 
 /* =========================================================
    CENTERED SECTION TITLES (strong.strongred)
-   Colour comes from .strongred / .strongred.shiori etc. below;
-   the lines above and below follow it via currentColor.
+   Chapter title in spaced capitals between two brush-stroke
+   rules, each with a brush dot beyond either end.
+   The top and bottom strokes are different drawings.
+   Each rule uses three PNGs: left end, right end, stroke
+     top:    ch-rule-nib-cap-l / cap-r / stroke - <colour>.png
+     bottom: ch-rule-nib-alt-cap-l / cap-r / stroke - <colour>.png
+   one set per POV colour.
+   Add the class "thick" to a title for the heavier, smoother
+   strokes instead (ch-rule-calli / ch-rule-calli-alt):
+     <strong class="strongred shiori thick">...</strong>
+   A new POV needs its own files plus a rule in both POV
+   lists below.
    ========================================================= */
 
 #workskin p[align="center"]:not(:has(img)) strong.strongred {
-  transition: 1s ease-out;
   display: inline-block;
-  text-shadow: 0 0 transparent;
   position: relative;
-  padding: 10px 0;
+  max-width: 90%;
+  padding: 0.65em 1.1em;
+  font-family: 'PT Serif', Georgia, serif;
+  font-size: 1.25em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+  text-shadow: 0 0 0 transparent;
+  transition: text-shadow 1s ease-out;
 }
 
+/* hover glow in the title's own colour */
 #workskin p[align="center"]:not(:has(img)) strong.strongred:hover {
-  transform: translateY(-2px);
-  text-shadow: 2px 2px 3px #7507;
+  text-shadow: 0 0 6px, 0 0 1px;
 }
 
+/* The two rules. Each is one box holding three image pieces:
+   left end and right end (sitting in the transparent side
+   borders) and the stroke (stretched across the middle). */
 #workskin p[align="center"]:not(:has(img)) strong.strongred::before,
 #workskin p[align="center"]:not(:has(img)) strong.strongred::after {
   content: '';
   position: absolute;
-  left: 12.5%;
-  width: 75%;
-  height: 1px;
-  background-color: currentColor;
+  left: 1.4em;    /* lines start 1.4em in from the title box: */
+  right: 1.4em;   /* the text starts at 1.1em, so they end just inside it */
+  height: 7px;
+  border-left: 23px solid transparent;
+  border-right: 23px solid transparent;
+  background-repeat: no-repeat;
+  background-size: 25px 7px, 25px 7px, 100% 7px;   /* ends overlap the stroke by 2px: no seam */
+  background-position: -23px 0, right -23px top 0, 0 0;
+  transition: left 1s ease-out, right 1s ease-out;
 }
 
+/* scaleY thins the lines without touching the PNGs (1 = full 7px) */
 #workskin p[align="center"]:not(:has(img)) strong.strongred::before {
   top: 0;
+  transform: scaleY(0.7);
+}
+
+/* the bottom rule is turned around, so its stroke runs the other way */
+#workskin p[align="center"]:not(:has(img)) strong.strongred::after {
+  bottom: 0;
+  transform: rotate(180deg) scaleY(0.7);
+}
+
+/* on hover the lines stretch out by 0.4em on each side */
+#workskin p[align="center"]:not(:has(img)) strong.strongred:hover::before,
+#workskin p[align="center"]:not(:has(img)) strong.strongred:hover::after {
+  left: 1em;
+  right: 1em;
+}
+
+/* ---------- artwork, one set per POV colour ----------
+   ::before = top stroke, ::after = bottom stroke */
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred::before {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-l-default.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-r-default.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-stroke-default.png');
 }
 
 #workskin p[align="center"]:not(:has(img)) strong.strongred::after {
-  bottom: 0;
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-l-default.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-r-default.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-stroke-default.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.shiori::before {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-l-shiori.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-r-shiori.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-stroke-shiori.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.shiori::after {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-l-shiori.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-r-shiori.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-stroke-shiori.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.entropy::before {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-l-entropy.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-r-entropy.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-stroke-entropy.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.entropy::after {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-l-entropy.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-r-entropy.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-stroke-entropy.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.crane::before {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-l-crane.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-r-crane.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-stroke-crane.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.crane::after {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-l-crane.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-r-crane.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-stroke-crane.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.rope::before {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-l-rope.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-r-rope.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-stroke-rope.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.rope::after {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-l-rope.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-r-rope.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-stroke-rope.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.persimmon::before {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-l-persimmon.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-r-persimmon.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-stroke-persimmon.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.persimmon::after {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-l-persimmon.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-r-persimmon.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-stroke-persimmon.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.wire::before {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-l-wire.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-r-wire.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-stroke-wire.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.wire::after {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-l-wire.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-r-wire.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-stroke-wire.png');
+}
+
+/* ---------- "thick": heavier, smoother strokes, per title ----------
+   add thick next to strongred in the chapter HTML;
+   without it, titles use the strokes above */
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.thick::before {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-cap-l-default.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-cap-r-default.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-stroke-default.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.thick::after {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-cap-l-default.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-cap-r-default.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-stroke-default.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.shiori.thick::before {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-cap-l-shiori.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-cap-r-shiori.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-stroke-shiori.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.shiori.thick::after {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-cap-l-shiori.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-cap-r-shiori.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-stroke-shiori.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.entropy.thick::before {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-cap-l-entropy.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-cap-r-entropy.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-stroke-entropy.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.entropy.thick::after {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-cap-l-entropy.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-cap-r-entropy.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-stroke-entropy.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.crane.thick::before {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-cap-l-crane.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-cap-r-crane.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-stroke-crane.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.crane.thick::after {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-cap-l-crane.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-cap-r-crane.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-stroke-crane.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.rope.thick::before {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-cap-l-rope.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-cap-r-rope.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-stroke-rope.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.rope.thick::after {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-cap-l-rope.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-cap-r-rope.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-stroke-rope.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.persimmon.thick::before {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-cap-l-persimmon.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-cap-r-persimmon.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-stroke-persimmon.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.persimmon.thick::after {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-cap-l-persimmon.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-cap-r-persimmon.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-stroke-persimmon.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.wire.thick::before {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-cap-l-wire.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-cap-r-wire.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-stroke-wire.png');
+}
+
+#workskin p[align="center"]:not(:has(img)) strong.strongred.wire.thick::after {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-cap-l-wire.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-cap-r-wire.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-calli-alt-stroke-wire.png');
 }
 
 #workskin ::selection {
@@ -118,6 +358,12 @@
 
 /* =========================================================
    HORIZONTAL RULES
+   hr5 / hr6: emblem in the middle with a brush stroke on each
+   side, the same strokes as the chapter titles (ch-rule-nib).
+   The right-hand stroke is turned around, so both run outward.
+   hr4 / hr7: a single brush stroke.
+   A plain <hr> with no class gets a brush stroke too.
+   All strokes are #2a2a2a, the body-text colour (ch-rule-nib-*-text).
    ========================================================= */
 
 #workskin .userstuff hr {
@@ -144,6 +390,7 @@
 #workskin .hr5.hrpersimmon { background-image: url('https://stroke-6.github.io/AO3/images/CH-Illustrations/cpKKCo.png'); }
 #workskin .hr6 { background-image: url('https://stroke-6.github.io/AO3/images/CH-Illustrations/vJphGm.png'); }
 
+/* the two side strokes: end pieces in 23px side borders, stroke between */
 #workskin .hr5::before,
 #workskin .hr5::after,
 #workskin .hr6::before,
@@ -151,24 +398,116 @@
   content: '';
   display: block;
   position: absolute;
-  background: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
-  height: 1px;
-  top: 8px;
+  top: 5.5px;                 /* 7px stroke centred on the 18px emblem */
+  height: 7px;
+  border-left: 23px solid transparent;
+  border-right: 23px solid transparent;
+  background-repeat: no-repeat;
+  background-size: 25px 7px, 25px 7px, 100% 7px;
+  background-position: -23px 0, right -23px top 0, 0 0;
   transition: 2s linear;
 }
 
+/* scaleY thins the strokes (1 = full 7px) */
 #workskin .hr5::before,
 #workskin .hr6::before {
   left: 0;
   right: 50%;
-  margin-right: 10px;
+  margin-right: 14px;
+  transform: scaleY(0.6);
 }
 
 #workskin .hr5::after,
 #workskin .hr6::after {
   right: 0;
   left: 50%;
-  margin-left: 10px;
+  margin-left: 14px;
+  transform: rotate(180deg) scaleY(0.6);
+}
+
+/* artwork: one pair per emblem */
+#workskin .hr5::before {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-l-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-r-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-stroke-text.png');
+}
+
+#workskin .hr5::after {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-l-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-r-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-stroke-text.png');
+}
+
+#workskin .hr5.hrfire::before {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-l-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-r-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-stroke-text.png');
+}
+
+#workskin .hr5.hrfire::after {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-l-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-r-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-stroke-text.png');
+}
+
+#workskin .hr5.hrcrane::before {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-l-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-r-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-stroke-text.png');
+}
+
+#workskin .hr5.hrcrane::after {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-l-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-r-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-stroke-text.png');
+}
+
+#workskin .hr5.hrrope::before {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-l-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-r-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-stroke-text.png');
+}
+
+#workskin .hr5.hrrope::after {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-l-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-r-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-stroke-text.png');
+}
+
+#workskin .hr5.hrpersimmon::before {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-l-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-r-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-stroke-text.png');
+}
+
+#workskin .hr5.hrpersimmon::after {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-l-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-r-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-stroke-text.png');
+}
+
+#workskin .hr6::before {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-l-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-r-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-stroke-text.png');
+}
+
+#workskin .hr6::after {
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-l-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-r-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-stroke-text.png');
 }
 
 #workskin .hr5:hover {
@@ -182,14 +521,15 @@
   transition: 2s ease-in-out 4s;
 }
 
+/* on hover the strokes slide away to either side */
 #workskin .hr5:hover::before,
 #workskin .hr6:hover::before {
-  transform: translateX(-800px);
+  transform: translateX(-800px) scaleY(0.6);
 }
 
 #workskin .hr5:hover::after,
 #workskin .hr6:hover::after {
-  transform: translateX(800px);
+  transform: translateX(800px) rotate(180deg) scaleY(0.6);
 }
 
 #workskin .epigraph + .hr5,
@@ -203,20 +543,65 @@
   width: 100%;
 }
 
+/* hr4: one stroke across the full width */
 #workskin .hr4 {
-  background: #a80a06;
-  border: 0;
-  height: 1px;
+  box-sizing: border-box;
   width: 100%;
+  height: 7px;
+  border: 0;
+  border-left: 23px solid transparent;
+  border-right: 23px solid transparent;
+  background-color: transparent;
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-l-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-r-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-stroke-text.png');
+  background-repeat: no-repeat;
+  background-size: 25px 7px, 25px 7px, 100% 7px;
+  background-position: -23px 0, right -23px top 0, 0 0;
+  transform: scaleY(0.6);
 }
 
-#workskin .hr7 {
-  border: 0;
-  height: 1px;
+/* hr7: a shorter centred stroke with a soft glow
+   (.userstuff in the selector so it beats the 100% width above) */
+#workskin .hr7,
+#workskin .userstuff .hr7 {
+  box-sizing: border-box;
   width: 40%;
-  background: linear-gradient(to right, rgba(117, 7, 5, 0) 0%, rgba(117, 7, 5, 1) 25%, rgba(117, 7, 5, 1) 75%, rgba(117, 7, 5, 0) 100%);
+  height: 7px;
   margin: 0 auto;
-  box-shadow: 0 0 20px rgba(117, 7, 5, 0.5);
+  border: 0;
+  border-left: 23px solid transparent;
+  border-right: 23px solid transparent;
+  background-color: transparent;
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-l-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-cap-r-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-alt-stroke-text.png');
+  background-repeat: no-repeat;
+  background-size: 25px 7px, 25px 7px, 100% 7px;
+  background-position: -23px 0, right -23px top 0, 0 0;
+  transform: scaleY(0.6);
+  filter: drop-shadow(0 0 6px rgba(42, 42, 42, 0.35));
+}
+
+/* plain <hr> (no class): one brush stroke across the width */
+#workskin hr:not([class]) {
+  box-sizing: border-box;
+  width: 100%;
+  height: 7px;
+  border: 0;
+  border-left: 23px solid transparent;
+  border-right: 23px solid transparent;
+  background-color: transparent;
+  background-image:
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-l-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-cap-r-text.png'),
+    url('https://stroke-6.github.io/AO3/images/CH-Illustrations/ch-rule-nib-stroke-text.png');
+  background-repeat: no-repeat;
+  background-size: 25px 7px, 25px 7px, 100% 7px;
+  background-position: -23px 0, right -23px top 0, 0 0;
+  transform: scaleY(0.6);
 }
 
 #workskin .eye {
@@ -1102,6 +1487,8 @@
 #workskin .img-hover86::after { background-image: url('https://stroke-6.github.io/AO3/images/CH-Illustrations/bUVKaZ.png'); }
 #workskin .img-hover87::after { background-image: url('https://stroke-6.github.io/AO3/images/CH-Illustrations/87Hover.png'); }
 #workskin .img-hover89::after { background-image: url('https://stroke-6.github.io/AO3/images/CH-Illustrations/89IATHV4.png'); }
+#workskin .img-hover90::after { background-image: url('https://stroke-6.github.io/AO3/images/CH-Illustrations/90TSKH.png'); }
+
 
 /* ---------- CROSSFADES (A out, B in) ---------- */
 

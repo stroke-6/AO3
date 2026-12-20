@@ -4137,6 +4137,50 @@
      ]
     }
    ]
+  },
+  "90": {
+   "ao3": 90,
+   "kanji": [
+    "https://stroke-6.github.io/AO3/images/CH-Illustrations/90TSK.png"
+   ],
+   "titles": [
+    {
+     "text": "90 — THE SIXTEENTH",
+     "cls": []
+    }
+   ],
+   "marks": [
+    {
+     "text": "THEY COUNTED HIM",
+     "cls": [
+      "red"
+     ]
+    },
+    {
+     "text": "Tomori came at the second",
+     "cls": [
+      "red"
+     ]
+    },
+    {
+     "text": "Night came,",
+     "cls": [
+      "red"
+     ]
+    },
+    {
+     "text": "Umezu Hakuin came the",
+     "cls": [
+      "red"
+     ]
+    },
+    {
+     "text": "He must have slept,",
+     "cls": [
+      "red"
+     ]
+    }
+   ]
   }
  }
 }
